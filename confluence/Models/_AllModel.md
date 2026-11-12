@@ -10,6 +10,7 @@
 | **mailServer** | [**MailServerModel**](MailServerModel.md) |  | [optional] [default to null] |
 | **status** | [**Map**](_AllModelStatus.md) |  | [optional] [default to null] |
 | **authentication** | [**AuthenticationModel**](AuthenticationModel.md) |  | [optional] [default to null] |
+| **cloudConnection** | [**CloudConnectionModel**](CloudConnectionModel.md) |  | [optional] [default to null] |
 | **cloudTunnel** | [**CloudTunnelModel**](CloudTunnelModel.md) |  | [optional] [default to null] |
 | **permissions** | [**PermissionsModel**](PermissionsModel.md) |  | [optional] [default to null] |
 

@@ -46,7 +46,7 @@ applicationLinks:
     delete: true
 ```
 
-Deleting something that does not exist is a no-op, so the document stays idempotent. The marker is supported for application links, directories (which additionally need their `type`), the SMTP and POP mail servers and the cloud application tunnel (`cloudTunnel`) of Confluence and Jira, and the applications of Crowd.
+Deleting something that does not exist is a no-op, so the document stays idempotent. The marker is supported for application links, directories (which additionally need their `type`), the SMTP and POP mail servers, the cloud connection (`cloudConnection`) and the cloud application tunnel (`cloudTunnel`) of Confluence and Jira, and the applications of Crowd.
 
 ## Startup configuration
 
@@ -55,6 +55,8 @@ Instead of (or in addition to) calling the REST API, the plugins can apply a con
 The startup configuration is cluster-safe: only one node applies the file at a time, and the hash of the last successfully applied document is recorded in the database, so restarts and additional replicas skip an unchanged file.
 
 A configuration that cannot be read, parsed or fully applied stops the application, so an instance never comes up with a configuration it could not reach - in a rolling deployment this blocks the rollout instead of hiding the failure. Since only successful applies are recorded, the configuration is retried when the instance is started again.
+
+The `cloudConnection` (Jira and Confluence) cannot be part of the startup configuration. The application links plugin records the user who created the connection, so it can only be set through an authenticated REST request.
 
 ## Installation
 
