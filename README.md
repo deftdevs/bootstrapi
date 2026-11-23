@@ -46,7 +46,7 @@ applicationLinks:
     delete: true
 ```
 
-Deleting something that does not exist is a no-op, so the document stays idempotent. The marker is supported for application links, directories (which additionally need their `type`), the SMTP and POP mail servers of Confluence and Jira, and the applications of Crowd.
+Deleting something that does not exist is a no-op, so the document stays idempotent. The marker is supported for application links, directories (which additionally need their `type`), the SMTP and POP mail servers and the cloud application tunnel (`cloudTunnel`) of Confluence and Jira, and the applications of Crowd.
 
 ## Startup configuration
 
