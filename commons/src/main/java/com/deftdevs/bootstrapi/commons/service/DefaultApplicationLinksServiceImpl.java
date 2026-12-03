@@ -124,6 +124,14 @@ public class DefaultApplicationLinksServiceImpl implements ApplicationLinksServi
                 continue;
             }
 
+            // declarative delete: matched by name like an update, a missing link is a no-op
+            if (Boolean.TRUE.equals(applicationLinkModel.getDelete())) {
+                if (linkModelMap.containsKey(name)) {
+                    deleteApplicationLink(linkModelMap.get(name).getUuid());
+                }
+                continue;
+            }
+
             if (applicationLinkModel.getName() == null) {
                 applicationLinkModel.setName(name);
             }

@@ -35,6 +35,14 @@ public abstract class AbstractDirectoriesService implements DirectoriesService {
                 continue;
             }
 
+            // declarative delete: matched by name like an update, a missing directory is a no-op
+            if (Boolean.TRUE.equals(directoryModel.getDelete())) {
+                if (existingDirectoryModel != null) {
+                    deleteDirectory(existingDirectoryModel.getId());
+                }
+                continue;
+            }
+
             if (directoryModel.getName() == null) {
                 directoryModel.setName(directoryName);
             }

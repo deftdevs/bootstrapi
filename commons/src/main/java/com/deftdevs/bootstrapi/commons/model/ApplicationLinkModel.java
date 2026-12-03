@@ -1,6 +1,7 @@
 package com.deftdevs.bootstrapi.commons.model;
 
 import com.deftdevs.bootstrapi.commons.constants.BootstrAPI;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Builder;
@@ -71,6 +72,11 @@ public class ApplicationLinkModel {
 
     @XmlElement
     private Boolean ignoreSetupErrors;
+
+    @XmlElement
+    @Schema(description = "Write-only. true deletes the application link with this name in this instance only, " +
+            "all other fields are ignored then. Deleting a link that does not exist is a no-op.")
+    private Boolean delete;
 
     // Example instances for documentation and tests
 

@@ -27,9 +27,10 @@ public interface DirectoriesService {
 
     /**
      * Adds or Updates directory configurations. Any existing configurations with the same key is updated.
+     * Directories marked for deletion are deleted, and deleting a missing directory is a no-op.
      *
      * @param directoryModels the directories
-     * @return the directories
+     * @return the directories, without the deleted ones
      */
     Map<String, ? extends AbstractDirectoryModel> setDirectories(
             Map<String, ? extends AbstractDirectoryModel> directoryModels);

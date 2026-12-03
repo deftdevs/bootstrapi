@@ -13,7 +13,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -61,6 +63,25 @@ class MailServerServiceTest {
         assertTrue(result.getStatus().isEmpty());
         verify(mailServerService, never()).setMailServerSmtp(MailServerSmtpModel.EXAMPLE_1);
         verify(mailServerService, never()).setMailServerPop(MailServerPopModel.EXAMPLE_1);
+    }
+
+    @Test
+    void testSetMailServerDeletesSmtpAndPop() {
+        doNothing().when(mailServerService).deleteMailServerSmtp();
+        doNothing().when(mailServerService).deleteMailServerPop();
+
+        final ServiceResult<MailServerModel> result = mailServerService.setMailServer(new MailServerModel(
+                MailServerSmtpModel.builder().delete(true).build(),
+                MailServerPopModel.builder().delete(true).build()));
+
+        assertNull(result.getModel().getSmtp());
+        assertNull(result.getModel().getPop());
+        assertEquals(200, result.getStatus().get(FieldNames.of(MailServerModel.class, MailServerSmtpModel.class)).getStatus());
+        assertEquals(200, result.getStatus().get(FieldNames.of(MailServerModel.class, MailServerPopModel.class)).getStatus());
+        verify(mailServerService).deleteMailServerSmtp();
+        verify(mailServerService).deleteMailServerPop();
+        verify(mailServerService, never()).setMailServerSmtp(any());
+        verify(mailServerService, never()).setMailServerPop(any());
     }
 
     @Test

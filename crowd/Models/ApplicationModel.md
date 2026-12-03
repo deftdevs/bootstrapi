@@ -17,6 +17,7 @@
 | **aliasingEnabled** | **Boolean** |  | [optional] [default to null] |
 | **lowercaseOutputEnabled** | **Boolean** |  | [optional] [default to null] |
 | **authenticationWithoutPasswordEnabled** | **Boolean** |  | [optional] [default to null] |
+| **delete** | **Boolean** | Write-only. true deletes the application with this name, all other fields are ignored then. Deleting an application that does not exist is a no-op. | [optional] [default to null] |
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

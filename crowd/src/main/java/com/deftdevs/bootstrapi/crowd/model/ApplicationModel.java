@@ -2,6 +2,7 @@ package com.deftdevs.bootstrapi.crowd.model;
 
 import com.atlassian.crowd.embedded.api.OperationType;
 import com.deftdevs.bootstrapi.commons.constants.BootstrAPI;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Builder;
@@ -78,6 +79,11 @@ public class ApplicationModel {
 
     @XmlElement
     private Boolean authenticationWithoutPasswordEnabled;
+
+    @XmlElement
+    @Schema(description = "Write-only. true deletes the application with this name, all other fields are ignored then. " +
+            "Deleting an application that does not exist is a no-op.")
+    private Boolean delete;
 
     @Data
     @Builder

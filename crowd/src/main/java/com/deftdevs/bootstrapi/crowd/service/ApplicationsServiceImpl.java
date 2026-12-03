@@ -83,6 +83,16 @@ public class ApplicationsServiceImpl implements ApplicationsService {
                 continue;
             }
 
+            // declarative delete: matched by name like an update, a missing application is a no-op
+            if (Boolean.TRUE.equals(applicationModel.getDelete())) {
+                try {
+                    deleteApplication(applicationManager.findByName(applicationName).getId());
+                } catch (ApplicationNotFoundException ignored) {
+                    // nothing to do
+                }
+                continue;
+            }
+
             if (applicationModel.getName() == null) {
                 applicationModel.setName(applicationName);
             }
