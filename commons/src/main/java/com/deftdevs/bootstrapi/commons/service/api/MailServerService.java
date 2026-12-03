@@ -21,11 +21,47 @@ public interface MailServerService {
         final Map<String, _AllModelStatus> status = new LinkedHashMap<>();
 
         ServiceResultUtil.setSubEntity(status, MailServerSmtpModel.class, mailServerModel.getSmtp(),
-                this::setMailServerSmtp, result::setSmtp);
+                this::setOrDeleteMailServerSmtp, result::setSmtp);
         ServiceResultUtil.setSubEntity(status, MailServerPopModel.class, mailServerModel.getPop(),
-                this::setMailServerPop, result::setPop);
+                this::setOrDeleteMailServerPop, result::setPop);
 
         return new ServiceResult<>(result, status);
+    }
+
+    /**
+     * Sets the smtp mailserver settings, or deletes the smtp mailserver if the
+     * model is marked for deletion.
+     *
+     * @param smtpModel the smtp mailserver settings to set or delete
+     * @return the smtp mailserver settings, or null if it was deleted
+     */
+    default MailServerSmtpModel setOrDeleteMailServerSmtp(
+            final MailServerSmtpModel smtpModel) {
+
+        if (Boolean.TRUE.equals(smtpModel.getDelete())) {
+            deleteMailServerSmtp();
+            return null;
+        }
+
+        return setMailServerSmtp(smtpModel);
+    }
+
+    /**
+     * Sets the pop mailserver settings, or deletes the pop mailserver if the
+     * model is marked for deletion.
+     *
+     * @param popModel the pop mailserver settings to set or delete
+     * @return the pop mailserver settings, or null if it was deleted
+     */
+    default MailServerPopModel setOrDeleteMailServerPop(
+            final MailServerPopModel popModel) {
+
+        if (Boolean.TRUE.equals(popModel.getDelete())) {
+            deleteMailServerPop();
+            return null;
+        }
+
+        return setMailServerPop(popModel);
     }
 
     /**

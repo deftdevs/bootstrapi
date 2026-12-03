@@ -24,10 +24,11 @@ public interface ApplicationLinksService {
             final UUID uuid);
 
     /**
-     * Sets or updates the given application links
+     * Sets or updates the given application links, matched by name. Links
+     * marked for deletion are deleted, and deleting a missing link is a no-op.
      *
-     * @param applicationLinkModels the application links to set / update
-     * @return the updated application links
+     * @param applicationLinkModels the application links to set / update / delete
+     * @return the resulting application links
      */
     Map<String, ApplicationLinkModel> setApplicationLinks(
             final Map<String, ApplicationLinkModel> applicationLinkModels);

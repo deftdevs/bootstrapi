@@ -38,6 +38,16 @@ The very same document - with the product's own base URL - configures Jira via `
 
 Every sub-field present in the request is applied independently: the response echoes the resulting configuration and reports each sub-field's outcome in its `status` map, keyed by the request's field paths (e.g. `settings/general`, `mailServer/smtp`), answering with the highest sub-field status code.
 
+Fields and entries that are left out of the request, or set to `null`, are left untouched. To remove something declaratively, mark it with `delete: true`, e.g. an application link by its name:
+
+```yaml
+applicationLinks:
+  Example:
+    delete: true
+```
+
+Deleting something that does not exist is a no-op, so the document stays idempotent. The marker is supported for application links, directories (which additionally need their `type`), the SMTP and POP mail servers of Confluence and Jira, and the applications of Crowd.
+
 ## Startup configuration
 
 Instead of (or in addition to) calling the REST API, the plugins can apply a configuration automatically during application startup. Place a `bootstrapi.yaml` file with the same structure as the `_all` request body into the application's shared home directory (or local home directory) and it is applied as soon as the application has started.

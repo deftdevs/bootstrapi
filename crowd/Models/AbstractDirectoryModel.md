@@ -9,6 +9,7 @@
 | **active** | **Boolean** |  | [optional] [default to null] |
 | **createdDate** | **Date** |  | [optional] [default to null] |
 | **updatedDate** | **Date** |  | [optional] [default to null] |
+| **delete** | **Boolean** | Write-only. true deletes the directory with this name, all other fields except the type are ignored then. Deleting a directory that does not exist is a no-op. | [optional] [default to null] |
 | **type** | **String** |  | [default to null] |
 | **testConnection** | **Boolean** |  | [optional] [default to null] |
 | **connector** | [**DirectoryDelegatingConnector**](DirectoryDelegatingConnector.md) |  | [optional] [default to null] |

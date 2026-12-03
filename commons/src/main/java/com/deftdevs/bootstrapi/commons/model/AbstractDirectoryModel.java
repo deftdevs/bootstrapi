@@ -61,4 +61,9 @@ public abstract class AbstractDirectoryModel {
     @XmlElement
     private Date updatedDate;
 
+    @XmlElement
+    @Schema(description = "Write-only. true deletes the directory with this name, all other fields except " +
+            "the type are ignored then. Deleting a directory that does not exist is a no-op.")
+    private Boolean delete;
+
 }
