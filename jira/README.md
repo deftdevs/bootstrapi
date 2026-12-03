@@ -19,8 +19,11 @@ All URIs are relative to *https://JIRA_URL/rest/bootstrapi/1*
 *AuthenticationApi* | [**getAuthenticationSso**](Apis/AuthenticationApi.md#getAuthenticationSso) | **GET** /authentication/sso | Get authentication SSO configuration |
 *AuthenticationApi* | [**setAuthenticationIdps**](Apis/AuthenticationApi.md#setAuthenticationIdps) | **PATCH** /authentication/idps | Set all authentication identity providers |
 *AuthenticationApi* | [**setAuthenticationSso**](Apis/AuthenticationApi.md#setAuthenticationSso) | **PATCH** /authentication/sso | Set authentication SSO configuration |
-| *CloudApi* | [**deleteCloudTunnel**](Apis/CloudApi.md#deleteCloudTunnel) | **DELETE** /cloud/tunnel | Delete the cloud application tunnel |
+| *CloudApi* | [**deleteCloudConnection**](Apis/CloudApi.md#deleteCloudConnection) | **DELETE** /cloud/connection | Delete the cloud connection |
+*CloudApi* | [**deleteCloudTunnel**](Apis/CloudApi.md#deleteCloudTunnel) | **DELETE** /cloud/tunnel | Delete the cloud application tunnel |
+*CloudApi* | [**getCloudConnection**](Apis/CloudApi.md#getCloudConnection) | **GET** /cloud/connection | Get the cloud connection |
 *CloudApi* | [**getCloudTunnel**](Apis/CloudApi.md#getCloudTunnel) | **GET** /cloud/tunnel | Get the cloud application tunnel |
+*CloudApi* | [**setCloudConnection**](Apis/CloudApi.md#setCloudConnection) | **PUT** /cloud/connection | Set the cloud connection |
 *CloudApi* | [**setCloudTunnel**](Apis/CloudApi.md#setCloudTunnel) | **PUT** /cloud/tunnel | Set the cloud application tunnel |
 | *DirectoriesApi* | [**deleteDirectories**](Apis/DirectoriesApi.md#deleteDirectories) | **DELETE** /directories | Delete all user directories |
 *DirectoriesApi* | [**getDirectories**](Apis/DirectoriesApi.md#getDirectories) | **GET** /directories | Get all user directories |
@@ -61,6 +64,7 @@ All URIs are relative to *https://JIRA_URL/rest/bootstrapi/1*
  - [AuthenticationIdpSamlModel](./Models/AuthenticationIdpSamlModel.md)
  - [AuthenticationModel](./Models/AuthenticationModel.md)
  - [AuthenticationSsoModel](./Models/AuthenticationSsoModel.md)
+ - [CloudConnectionModel](./Models/CloudConnectionModel.md)
  - [CloudTunnelModel](./Models/CloudTunnelModel.md)
  - [DirectoryCrowdAdvanced](./Models/DirectoryCrowdAdvanced.md)
  - [DirectoryCrowdModel](./Models/DirectoryCrowdModel.md)

@@ -3,6 +3,7 @@ package com.deftdevs.bootstrapi.jira.service;
 import com.deftdevs.bootstrapi.commons.model.AbstractDirectoryModel;
 import com.deftdevs.bootstrapi.commons.model.ApplicationLinkModel;
 import com.deftdevs.bootstrapi.commons.model.AuthenticationModel;
+import com.deftdevs.bootstrapi.commons.model.CloudConnectionModel;
 import com.deftdevs.bootstrapi.commons.model.CloudTunnelModel;
 import com.deftdevs.bootstrapi.commons.model.LicenseModel;
 import com.deftdevs.bootstrapi.commons.model.MailServerModel;
@@ -10,6 +11,7 @@ import com.deftdevs.bootstrapi.commons.model.PermissionsModel;
 import com.deftdevs.bootstrapi.commons.model.type._AllModelStatus;
 import com.deftdevs.bootstrapi.commons.service._AbstractAllServiceImpl;
 import com.deftdevs.bootstrapi.commons.service.api.ApplicationLinksService;
+import com.deftdevs.bootstrapi.commons.service.api.CloudConnectionService;
 import com.deftdevs.bootstrapi.commons.service.api.CloudTunnelService;
 import com.deftdevs.bootstrapi.commons.service.api.DirectoriesService;
 import com.deftdevs.bootstrapi.commons.service.api.LicensesService;
@@ -29,16 +31,20 @@ public class _AllServiceImpl extends _AbstractAllServiceImpl<_AllModel> {
     private final JiraSettingsService settingsService;
     private final DirectoriesService directoriesService;
     private final ApplicationLinksService applicationLinksService;
+    private final CloudConnectionService cloudConnectionService;
     private final CloudTunnelService cloudTunnelService;
     private final JiraAuthenticationService authenticationService;
     private final LicensesService licensesService;
     private final MailServerService mailServerService;
     private final PermissionsService permissionsService;
 
+    // one service per configuration section, so the number of parameters is inherent
+    @SuppressWarnings("java:S107")
     public _AllServiceImpl(
             final JiraSettingsService settingsService,
             final DirectoriesService directoriesService,
             final ApplicationLinksService applicationLinksService,
+            final CloudConnectionService cloudConnectionService,
             final CloudTunnelService cloudTunnelService,
             final JiraAuthenticationService authenticationService,
             final LicensesService licensesService,
@@ -48,6 +54,7 @@ public class _AllServiceImpl extends _AbstractAllServiceImpl<_AllModel> {
         this.settingsService = settingsService;
         this.directoriesService = directoriesService;
         this.applicationLinksService = applicationLinksService;
+        this.cloudConnectionService = cloudConnectionService;
         this.cloudTunnelService = cloudTunnelService;
         this.authenticationService = authenticationService;
         this.licensesService = licensesService;
@@ -68,9 +75,12 @@ public class _AllServiceImpl extends _AbstractAllServiceImpl<_AllModel> {
         setEntities(AbstractDirectoryModel.class, allModel.getDirectories(),
                 directoriesService::setDirectories, result::setDirectories, statusMap);
 
-        // the tunnel is applied before the application links, so that a copied
-        // instance is no longer reachable through it from the cloud while its
-        // application links are changed
+        // the cloud connection and the tunnel are applied before the application
+        // links, so that a copied instance is no longer reachable through them
+        // from the cloud while its application links are changed
+        setEntity(CloudConnectionModel.class, allModel.getCloudConnection(),
+                cloudConnectionService::setCloudConnection, result::setCloudConnection, statusMap);
+
         setEntity(CloudTunnelModel.class, allModel.getCloudTunnel(),
                 cloudTunnelService::setCloudTunnel, result::setCloudTunnel, statusMap);
 

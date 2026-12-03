@@ -3,6 +3,7 @@ package com.deftdevs.bootstrapi.jira.service;
 import com.deftdevs.bootstrapi.commons.model.AbstractDirectoryModel;
 import com.deftdevs.bootstrapi.commons.model.ApplicationLinkModel;
 import com.deftdevs.bootstrapi.commons.model.AuthenticationModel;
+import com.deftdevs.bootstrapi.commons.model.CloudConnectionModel;
 import com.deftdevs.bootstrapi.commons.model.CloudTunnelModel;
 import com.deftdevs.bootstrapi.commons.model.LicenseModel;
 import com.deftdevs.bootstrapi.commons.model.MailServerModel;
@@ -16,6 +17,7 @@ import com.deftdevs.bootstrapi.commons.util.FieldNames;
 import com.deftdevs.bootstrapi.commons.util.LicenseKeyRedactor;
 import com.deftdevs.bootstrapi.commons.model.type._AllModelStatus;
 import com.deftdevs.bootstrapi.commons.service.api.ApplicationLinksService;
+import com.deftdevs.bootstrapi.commons.service.api.CloudConnectionService;
 import com.deftdevs.bootstrapi.commons.service.api.CloudTunnelService;
 import com.deftdevs.bootstrapi.commons.service.api.DirectoriesService;
 import com.deftdevs.bootstrapi.commons.service.api.LicensesService;
@@ -59,6 +61,9 @@ class _AllServiceImplTest {
     private ApplicationLinksService applicationLinksService;
 
     @Mock
+    private CloudConnectionService cloudConnectionService;
+
+    @Mock
     private CloudTunnelService cloudTunnelService;
 
     @Mock
@@ -81,6 +86,7 @@ class _AllServiceImplTest {
                 settingsService,
                 directoriesService,
                 applicationLinksService,
+                cloudConnectionService,
                 cloudTunnelService,
                 authenticationService,
                 licensesService,
@@ -93,8 +99,8 @@ class _AllServiceImplTest {
         final _AllModel result = allService.setAll(new _AllModel());
 
         assertTrue(result.getStatus().isEmpty());
-        verifyNoInteractions(settingsService, directoriesService, applicationLinksService, cloudTunnelService,
-                authenticationService, licensesService, mailServerService, permissionsService);
+        verifyNoInteractions(settingsService, directoriesService, applicationLinksService, cloudConnectionService,
+                cloudTunnelService, authenticationService, licensesService, mailServerService, permissionsService);
     }
 
     @Test
@@ -105,6 +111,7 @@ class _AllServiceImplTest {
                 Collections.singletonMap("directory", mock(AbstractDirectoryModel.class));
         final Map<String, ApplicationLinkModel> applicationLinks =
                 Collections.singletonMap("link", ApplicationLinkModel.EXAMPLE_1);
+        final CloudConnectionModel cloudConnection = CloudConnectionModel.EXAMPLE_1;
         final CloudTunnelModel cloudTunnel = CloudTunnelModel.EXAMPLE_1;
         final AuthenticationModel authentication = new AuthenticationModel();
         final Map<String, LicenseModel> licenses =
@@ -119,6 +126,7 @@ class _AllServiceImplTest {
                 .when(settingsService).setSettings(settings);
         doReturn(directories).when(directoriesService).setDirectories(directories);
         doReturn(applicationLinks).when(applicationLinksService).setApplicationLinks(applicationLinks);
+        doReturn(cloudConnection).when(cloudConnectionService).setCloudConnection(cloudConnection);
         doReturn(cloudTunnel).when(cloudTunnelService).setCloudTunnel(cloudTunnel);
         doReturn(new ServiceResult<>(authentication,
                 Collections.singletonMap(FieldNames.of(AuthenticationModel.class, AuthenticationSsoModel.class), _AllModelStatus.success())))
@@ -135,6 +143,7 @@ class _AllServiceImplTest {
         allModel.setSettings(settings);
         allModel.setDirectories(directories);
         allModel.setApplicationLinks(applicationLinks);
+        allModel.setCloudConnection(cloudConnection);
         allModel.setCloudTunnel(cloudTunnel);
         allModel.setAuthentication(authentication);
         allModel.setLicenses(licenses);
@@ -146,6 +155,7 @@ class _AllServiceImplTest {
         assertEquals(settings, result.getSettings());
         assertEquals(directories, result.getDirectories());
         assertEquals(applicationLinks, result.getApplicationLinks());
+        assertEquals(cloudConnection, result.getCloudConnection());
         assertEquals(cloudTunnel, result.getCloudTunnel());
         assertEquals(authentication, result.getAuthentication());
         assertEquals(redactedLicenses, result.getLicenses());
@@ -153,10 +163,11 @@ class _AllServiceImplTest {
         assertEquals(permissions, result.getPermissions());
 
         final Map<String, _AllModelStatus> status = result.getStatus();
-        assertEquals(8, status.size());
+        assertEquals(9, status.size());
         assertEquals(200, status.get(FieldNames.pathOf(_AllModel.class, SettingsGeneralModel.class)).getStatus());
         assertEquals(200, status.get(FieldNames.of(_AllModel.class, AbstractDirectoryModel.class)).getStatus());
         assertEquals(200, status.get(FieldNames.of(_AllModel.class, ApplicationLinkModel.class)).getStatus());
+        assertEquals(200, status.get(FieldNames.of(_AllModel.class, CloudConnectionModel.class)).getStatus());
         assertEquals(200, status.get(FieldNames.of(_AllModel.class, CloudTunnelModel.class)).getStatus());
         assertEquals(200, status.get(FieldNames.pathOf(_AllModel.class, AuthenticationSsoModel.class)).getStatus());
         assertEquals(200, status.get(FieldNames.of(_AllModel.class, LicenseModel.class)).getStatus());
@@ -190,7 +201,8 @@ class _AllServiceImplTest {
     }
 
     @Test
-    void testSetAllDeletesCloudTunnelBeforeApplyingApplicationLinks() {
+    void testSetAllDeletesCloudConnectionAndTunnelBeforeApplyingApplicationLinks() {
+        final CloudConnectionModel cloudConnection = CloudConnectionModel.builder().delete(true).build();
         final CloudTunnelModel cloudTunnel = CloudTunnelModel.builder().delete(true).build();
         final Map<String, ApplicationLinkModel> applicationLinks =
                 Collections.singletonMap("link", ApplicationLinkModel.EXAMPLE_1);
@@ -199,14 +211,19 @@ class _AllServiceImplTest {
 
         final _AllModel allModel = new _AllModel();
         allModel.setApplicationLinks(applicationLinks);
+        allModel.setCloudConnection(cloudConnection);
         allModel.setCloudTunnel(cloudTunnel);
 
         final _AllModel result = allService.setAll(allModel);
 
+        assertNull(result.getCloudConnection());
         assertNull(result.getCloudTunnel());
+        assertEquals(200, result.getStatus().get(FieldNames.of(_AllModel.class, CloudConnectionModel.class)).getStatus());
         assertEquals(200, result.getStatus().get(FieldNames.of(_AllModel.class, CloudTunnelModel.class)).getStatus());
+        assertEquals(200, result.getStatus().get(FieldNames.of(_AllModel.class, ApplicationLinkModel.class)).getStatus());
 
-        final InOrder inOrder = inOrder(cloudTunnelService, applicationLinksService);
+        final InOrder inOrder = inOrder(cloudConnectionService, cloudTunnelService, applicationLinksService);
+        inOrder.verify(cloudConnectionService).setCloudConnection(cloudConnection);
         inOrder.verify(cloudTunnelService).setCloudTunnel(cloudTunnel);
         inOrder.verify(applicationLinksService).setApplicationLinks(applicationLinks);
     }
