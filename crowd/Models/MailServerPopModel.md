@@ -11,6 +11,7 @@
 | **timeout** | **Long** |  | [optional] [default to null] |
 | **username** | **String** |  | [optional] [default to null] |
 | **password** | **String** |  | [optional] [default to null] |
+| **delete** | **Boolean** | Write-only. true deletes the mail server, all other fields are ignored then. Deleting a mail server that is not configured is a no-op. | [optional] [default to null] |
 
 [[Back to Model list]](../README.md#documentation-for-models) [[Back to API list]](../README.md#documentation-for-api-endpoints) [[Back to README]](../README.md)
 

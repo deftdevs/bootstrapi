@@ -96,6 +96,36 @@ public class DirectoriesServiceTest {
     }
 
     @Test
+    public void testSetDirectoriesDeleteExistingDirectory() {
+        final Directory directoryInternal = getTestDirectoryInternal();
+        final DirectoriesServiceImpl spy = spy(directoriesService);
+        doReturn(Collections.singletonList(directoryInternal)).when(spy).findAllDirectories();
+        doNothing().when(spy).deleteDirectory(anyLong());
+
+        final Map<String, AbstractDirectoryModel> directoryModels = new LinkedHashMap<>();
+        directoryModels.put(directoryInternal.getName(), DirectoryInternalModel.builder().delete(true).build());
+
+        assertTrue(spy.setDirectories(directoryModels).isEmpty());
+        verify(spy).deleteDirectory(directoryInternal.getId());
+        verify(spy, never()).addDirectory(any());
+        verify(spy, never()).setDirectory(anyLong(), any());
+    }
+
+    @Test
+    public void testSetDirectoriesDeleteMissingDirectorySkipsEntry() {
+        final Directory directoryInternal = getTestDirectoryInternal();
+        final DirectoriesServiceImpl spy = spy(directoriesService);
+        doReturn(Collections.singletonList(directoryInternal)).when(spy).findAllDirectories();
+
+        final Map<String, AbstractDirectoryModel> directoryModels = new LinkedHashMap<>();
+        directoryModels.put("missing-directory", DirectoryInternalModel.builder().delete(true).build());
+
+        assertTrue(spy.setDirectories(directoryModels).isEmpty());
+        verify(spy, never()).deleteDirectory(anyLong());
+        verify(spy, never()).addDirectory(any());
+    }
+
+    @Test
     public void testSetDirectoriesNullModelExistingDirectoryReturnedAsIs() {
         final Directory directoryInternal = getTestDirectoryInternal();
         final DirectoriesServiceImpl spy = spy(directoriesService);

@@ -2,6 +2,7 @@ package com.deftdevs.bootstrapi.commons.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -47,6 +48,11 @@ public abstract class AbstractMailServerProtocolModel {
     @EqualsExclude
     @HashCodeExclude
     private String password;
+
+    @XmlElement
+    @Schema(description = "Write-only. true deletes the mail server, all other fields are ignored then. " +
+            "Deleting a mail server that is not configured is a no-op.")
+    private Boolean delete;
 
     /**
      * Make sure port can be set from an int and from a String value.

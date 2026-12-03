@@ -3,12 +3,14 @@ package com.deftdevs.bootstrapi.confluence.service;
 import com.deftdevs.bootstrapi.commons.model.AbstractDirectoryModel;
 import com.deftdevs.bootstrapi.commons.model.ApplicationLinkModel;
 import com.deftdevs.bootstrapi.commons.model.AuthenticationModel;
+import com.deftdevs.bootstrapi.commons.model.CloudTunnelModel;
 import com.deftdevs.bootstrapi.commons.model.LicenseModel;
 import com.deftdevs.bootstrapi.commons.model.MailServerModel;
 import com.deftdevs.bootstrapi.commons.model.PermissionsModel;
 import com.deftdevs.bootstrapi.commons.model.type._AllModelStatus;
 import com.deftdevs.bootstrapi.commons.service._AbstractAllServiceImpl;
 import com.deftdevs.bootstrapi.commons.service.api.ApplicationLinksService;
+import com.deftdevs.bootstrapi.commons.service.api.CloudTunnelService;
 import com.deftdevs.bootstrapi.commons.service.api.DirectoriesService;
 import com.deftdevs.bootstrapi.commons.service.api.LicensesService;
 import com.deftdevs.bootstrapi.commons.service.api.MailServerService;
@@ -27,6 +29,7 @@ public class _AllServiceImpl extends _AbstractAllServiceImpl<_AllModel> {
     private final ConfluenceSettingsService settingsService;
     private final DirectoriesService directoriesService;
     private final ApplicationLinksService applicationLinksService;
+    private final CloudTunnelService cloudTunnelService;
     private final ConfluenceAuthenticationService authenticationService;
     private final LicensesService licensesService;
     private final MailServerService mailServerService;
@@ -36,6 +39,7 @@ public class _AllServiceImpl extends _AbstractAllServiceImpl<_AllModel> {
             final ConfluenceSettingsService settingsService,
             final DirectoriesService directoriesService,
             final ApplicationLinksService applicationLinksService,
+            final CloudTunnelService cloudTunnelService,
             final ConfluenceAuthenticationService authenticationService,
             final LicensesService licensesService,
             final MailServerService mailServerService,
@@ -44,6 +48,7 @@ public class _AllServiceImpl extends _AbstractAllServiceImpl<_AllModel> {
         this.settingsService = settingsService;
         this.directoriesService = directoriesService;
         this.applicationLinksService = applicationLinksService;
+        this.cloudTunnelService = cloudTunnelService;
         this.authenticationService = authenticationService;
         this.licensesService = licensesService;
         this.mailServerService = mailServerService;
@@ -62,6 +67,12 @@ public class _AllServiceImpl extends _AbstractAllServiceImpl<_AllModel> {
 
         setEntities(AbstractDirectoryModel.class, allModel.getDirectories(),
                 directoriesService::setDirectories, result::setDirectories, statusMap);
+
+        // the tunnel is applied before the application links, so that a copied
+        // instance is no longer reachable through it from the cloud while its
+        // application links are changed
+        setEntity(CloudTunnelModel.class, allModel.getCloudTunnel(),
+                cloudTunnelService::setCloudTunnel, result::setCloudTunnel, statusMap);
 
         setEntities(ApplicationLinkModel.class, allModel.getApplicationLinks(),
                 applicationLinksService::setApplicationLinks, result::setApplicationLinks, statusMap);

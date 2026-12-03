@@ -46,6 +46,7 @@ import static org.mockito.Mockito.anyLong;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 
@@ -251,6 +252,30 @@ public class ApplicationsServiceTest {
         final Map<String, ApplicationModel> result = applicationsService.setApplications(applicationModels);
         assertEquals(applicationModels.size(), result.size());
         assertEquals(EXAMPLE_1.getName(), result.get(EXAMPLE_1.getName()).getName());
+    }
+
+    @Test
+    public void testSetApplicationsDeleteExistingApplication() throws Exception {
+        final Application application = toApplication(EXAMPLE_1);
+        doReturn(application).when(applicationManager).findByName(EXAMPLE_1.getName());
+        doReturn(application).when(applicationManager).findById(application.getId());
+
+        final Map<String, ApplicationModel> applicationModels = Collections.singletonMap(
+                EXAMPLE_1.getName(), ApplicationModel.builder().delete(true).build());
+
+        assertTrue(applicationsService.setApplications(applicationModels).isEmpty());
+        verify(applicationManager).remove(application);
+    }
+
+    @Test
+    public void testSetApplicationsDeleteMissingApplicationSkipsEntry() throws Exception {
+        doThrow(new ApplicationNotFoundException("")).when(applicationManager).findByName("missing-app");
+
+        final Map<String, ApplicationModel> applicationModels = Collections.singletonMap(
+                "missing-app", ApplicationModel.builder().delete(true).build());
+
+        assertTrue(applicationsService.setApplications(applicationModels).isEmpty());
+        verify(applicationManager, never()).remove(any());
     }
 
     @Test

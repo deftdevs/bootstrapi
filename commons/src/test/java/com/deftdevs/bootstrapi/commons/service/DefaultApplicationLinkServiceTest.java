@@ -121,6 +121,36 @@ class DefaultApplicationLinkServiceTest {
     }
 
     @Test
+    void testSetApplicationLinksDelete()
+            throws URISyntaxException, NoAccessException, NoSuchApplinkException, TypeNotInstalledException {
+
+        final ApplicationLink applicationLink = createApplicationLink();
+        final Map<String, ApplicationLinkModel> applicationLinkModels = Collections.singletonMap(
+                applicationLink.getName(), ApplicationLinkModel.builder().delete(true).build());
+        doReturn(Collections.singletonList(applicationLink)).when(mutatingApplicationLinkService).getApplicationLinks();
+        doReturn(applicationLink).when(mutatingApplicationLinkService).getApplicationLink(any());
+        doReturn(OAuthConfig.createDisabledConfig()).when(applicationLinksAuthConfigHelper).getOutgoingOAuthConfig(any());
+        doReturn(OAuthConfig.createDisabledConfig()).when(applicationLinksAuthConfigHelper).getIncomingOAuthConfig(any());
+        doReturn(createApplinkStatus(applicationLink, AVAILABLE)).when(applinkStatusService).getApplinkStatus(any());
+
+        applicationLinkService.setApplicationLinks(applicationLinkModels);
+
+        verify(mutatingApplicationLinkService).deleteApplicationLink(applicationLink);
+        verify(mutatingApplicationLinkService, never()).addApplicationLink(any(), any(), any());
+    }
+
+    @Test
+    void testSetApplicationLinksDeleteMissingLinkSkipsEntry() {
+        doReturn(Collections.emptyList()).when(mutatingApplicationLinkService).getApplicationLinks();
+        final Map<String, ApplicationLinkModel> applicationLinkModels = Collections.singletonMap(
+                ApplicationLinkModel.EXAMPLE_1.getName(), ApplicationLinkModel.builder().delete(true).build());
+
+        assertTrue(applicationLinkService.setApplicationLinks(applicationLinkModels).isEmpty());
+        verify(mutatingApplicationLinkService, never()).deleteApplicationLink(any());
+        verify(mutatingApplicationLinkService, never()).addApplicationLink(any(), any(), any());
+    }
+
+    @Test
     void testSetApplicationLinksNullNameUsesMapKey()
             throws URISyntaxException, NoAccessException, NoSuchApplinkException, TypeNotInstalledException {
 
