@@ -12,6 +12,7 @@ import com.deftdevs.bootstrapi.commons.model.DirectoryLdapModel;
 
 import jakarta.validation.constraints.NotNull;
 import java.net.URI;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -55,9 +56,15 @@ public class DirectoryModelUtil {
             attributes.put(SYNC_GROUP_MEMBERSHIP_AFTER_SUCCESSFUL_USER_AUTH_ENABLED, directoryModel.getAdvanced().getUpdateGroupMembershipMethod());
         }
 
+        // If the secret service is disabled, Crowd stores a new directory a second
+        // time exactly as passed in, which drops the dates set when adding it
+        final Date now = new Date();
+
         return ImmutableDirectory.builder(directoryModel.getName(), DirectoryModelUtil.getDirectoryType(directoryModel), RemoteCrowdDirectory.class.getName())
                 .setActive(directoryModel.getActive() != null && directoryModel.getActive())
                 .setAttributes(attributes)
+                .setCreatedDate(now)
+                .setUpdatedDate(now)
                 .build();
     }
 

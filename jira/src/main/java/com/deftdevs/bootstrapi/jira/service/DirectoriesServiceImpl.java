@@ -15,6 +15,7 @@ import com.deftdevs.bootstrapi.jira.model.util.DirectoryModelUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Date;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
@@ -72,6 +73,16 @@ public class DirectoriesServiceImpl extends AbstractDirectoriesService {
         Directory directory = validateAndCreateDirectoryConfig(crowdModel);
 
         ImmutableDirectory.Builder directoryBuilder = ImmutableDirectory.newBuilder(existingDirectory);
+
+        // A directory added while the secret service was disabled has no dates
+        // (see DirectoryModelUtil.toDirectory), but the builder requires them
+        if (existingDirectory.getCreatedDate() == null) {
+            directoryBuilder.setCreatedDate(new Date());
+        }
+
+        if (existingDirectory.getUpdatedDate() == null) {
+            directoryBuilder.setUpdatedDate(new Date());
+        }
 
         if (directory.getAttributes() != null) {
             directoryBuilder.setAttributes(directory.getAttributes());
