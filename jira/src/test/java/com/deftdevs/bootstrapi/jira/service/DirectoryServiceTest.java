@@ -16,6 +16,7 @@ import com.deftdevs.bootstrapi.jira.model.util.DirectoryModelUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -255,6 +256,42 @@ class DirectoryServiceTest {
         assertThrows(ServiceUnavailableException.class, () -> {
             directoryService.deleteDirectory(1L);
         });
+    }
+
+    @Test
+    void testAddDirectoryWithDates() {
+        final Directory directory = createDirectory();
+        doReturn(directory).when(crowdDirectoryService).addDirectory(any(Directory.class));
+
+        final DirectoryCrowdModel directoryModel = (DirectoryCrowdModel) DirectoryModelUtil.toDirectoryModel(directory);
+        directoryModel.getServer().setAppPassword("test");
+        directoryService.addDirectory(directoryModel);
+
+        // Crowd may store the directory again exactly as passed in
+        final ArgumentCaptor<Directory> directoryCaptor = ArgumentCaptor.forClass(Directory.class);
+        verify(crowdDirectoryService).addDirectory(directoryCaptor.capture());
+        assertNotNull(directoryCaptor.getValue().getCreatedDate());
+        assertNotNull(directoryCaptor.getValue().getUpdatedDate());
+    }
+
+    @Test
+    void testSetDirectoryWithoutDates() {
+        final Directory directory = new DirectoryImpl(ImmutableDirectory.builder(createDirectory())
+                .setCreatedDate(null)
+                .setUpdatedDate(null)
+                .build());
+
+        doReturn(directory).when(crowdDirectoryService).findDirectoryById(1L);
+        doReturn(directory).when(crowdDirectoryService).updateDirectory(any());
+
+        final DirectoryCrowdModel directoryModel = (DirectoryCrowdModel) DirectoryModelUtil.toDirectoryModel(directory);
+        directoryModel.getServer().setAppPassword("test");
+        directoryService.setDirectory(1L, directoryModel);
+
+        final ArgumentCaptor<Directory> directoryCaptor = ArgumentCaptor.forClass(Directory.class);
+        verify(crowdDirectoryService).updateDirectory(directoryCaptor.capture());
+        assertNotNull(directoryCaptor.getValue().getCreatedDate());
+        assertNotNull(directoryCaptor.getValue().getUpdatedDate());
     }
 
     private Directory createDirectory() {
