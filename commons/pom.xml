@@ -48,7 +48,7 @@
 
     <properties>
         <maven-jar-plugin.version>3.5.1</maven-jar-plugin.version>
-        <jackson.version>2.21.9</jackson.version>
+        <jackson.version>2.21.10</jackson.version>
     </properties>
 
     <dependencyManagement>
